@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DiscreteViz — Visualising Discrete Random Variables · STA116</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:        #0e1d18;
+  --ink-soft:   #2a3b35;
+  --paper:      #faf7f1;
+  --paper-2:    #f3ede1;
+  --paper-3:    #e8e0cf;
+  --green-deep: #1f4b2e;
+  --green:      #2c7a4e;
+  --green-soft: #97bc62;
+  --green-mist: #e3ecd9;
+  --gold:       #c89320;
+  --gold-soft:  #e9c878;
+  --rust:       #b04a2d;
+  --muted:      #6e7a73;
+  --line:       #d6cdb8;
+  --serif: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --sans:  "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono:  "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.55;
+  font-size: 16px;
+  font-feature-settings: "ss01", "cv11";
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(44,122,78,0.06), transparent 35%),
+    radial-gradient(circle at 88% 92%, rgba(200,147,32,0.05), transparent 40%);
+  min-height: 100vh;
+}
+
+/* ============================================================
+   HERO
+============================================================ */
+.hero {
+  padding: 64px 48px 32px;
+  max-width: 1280px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 36px;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+}
+
+.brand-row .dot {
+  width: 7px; height: 7px;
+  background: var(--gold);
+  border-radius: 50%;
+}
+
+.brand-row .sep { color: var(--paper-3); }
+
+.hero-title {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(48px, 8vw, 96px);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  color: var(--green-deep);
+  font-variation-settings: "opsz" 144;
+}
+
+.hero-title .ital {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--gold);
+}
+
+.hero-sub {
+  margin-top: 22px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(18px, 2vw, 22px);
+  color: var(--ink-soft);
+  max-width: 720px;
+  line-height: 1.4;
+}
+
+.hero-meta {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+}
+
+.hero-meta span strong {
+  color: var(--green-deep);
+  font-weight: 600;
+}
+
+/* divider */
+.divider {
+  max-width: 1280px;
+  margin: 24px auto;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.divider .line {
+  flex: 1; height: 1px; background: var(--line);
+}
+.divider .glyph {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--gold);
+}
+
+/* ============================================================
+   TABS
+============================================================ */
+.tabs-wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 36px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  background: none;
+  border: none;
+  padding: 16px 22px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  cursor: pointer;
+  position: relative;
+  transition: color 0.18s;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tab .num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--gold);
+  background: var(--paper-2);
+  padding: 2px 6px;
+  border-radius: 3px;
+  letter-spacing: 0;
+}
+
+.tab:hover { color: var(--ink); }
+
+.tab.active {
+  color: var(--green-deep);
+  font-weight: 600;
+}
+
+.tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px; left: 0; right: 0;
+  height: 2px;
+  background: var(--green-deep);
+}
+
+.tab.active .num {
+  background: var(--green-deep);
+  color: var(--paper);
+}
+
+.panel { display: none; }
+.panel.active { display: block; animation: fadeIn 0.4s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   SECTION HEADERS
+============================================================ */
+.section {
+  margin-bottom: 72px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  margin-bottom: 28px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--paper-3);
+}
+
+.section-no {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+}
+
+.section-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(28px, 4vw, 38px);
+  color: var(--green-deep);
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.section-title .ital {
+  font-style: italic;
+  color: var(--gold);
+}
+
+.section-lede {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ink-soft);
+  max-width: 760px;
+  margin-bottom: 32px;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   CARDS
+============================================================ */
+.card {
+  background: white;
+  border: 1px solid var(--paper-3);
+  border-radius: 12px;
+  padding: 32px;
+  margin-bottom: 28px;
+  box-shadow: 0 1px 0 rgba(14,29,24,0.02), 0 4px 16px -8px rgba(14,29,24,0.06);
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed var(--paper-3);
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.card-title {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 22px;
+  color: var(--green-deep);
+  letter-spacing: -0.01em;
+}
+
+.card-eyebrow {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+}
+
+.card p {
+  color: var(--ink-soft);
+  margin-bottom: 14px;
+}
+
+.card p:last-child { margin-bottom: 0; }
+
+/* ============================================================
+   INTERACTIVE LAB — pmf builder
+============================================================ */
+.lab {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.lab-controls {
+  background: var(--paper-2);
+  border-radius: 10px;
+  padding: 24px;
+}
+
+.lab-controls h4 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--green-deep);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-controls h4::before {
+  content: '◆';
+  font-size: 8px;
+  color: var(--gold);
+}
+
+.slider-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 64px;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 6px 0;
+}
+
+.slider-row .label {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--green-deep);
+}
+
+.slider-row input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--paper-3);
+  border-radius: 2px;
+  outline: none;
+}
+
+.slider-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: var(--green);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid var(--paper);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+  transition: background 0.15s, transform 0.15s;
+}
+
+.slider-row input[type="range"]::-webkit-slider-thumb:hover {
+  background: var(--gold);
+  transform: scale(1.1);
+}
+
+.slider-row input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--green);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid var(--paper);
+}
+
+.slider-row .val {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink);
+  text-align: right;
+  font-weight: 500;
+}
+
+.normalize-row {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--paper-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sum-display {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sum-display .v {
+  color: var(--green-deep);
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.sum-display.invalid .v { color: var(--rust); }
+
+.btn {
+  background: var(--green-deep);
+  color: var(--paper);
+  border: none;
+  padding: 9px 16px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn:hover { background: var(--green); }
+
+.btn.gold { background: var(--gold); }
+.btn.gold:hover { background: var(--green-deep); }
+
+.btn.ghost {
+  background: transparent;
+  color: var(--green-deep);
+  border: 1px solid var(--green-deep);
+}
+.btn.ghost:hover {
+  background: var(--green-deep);
+  color: var(--paper);
+}
+
+/* ============================================================
+   CHARTS
+============================================================ */
+.charts {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.chart-card {
+  background: var(--paper);
+  border: 1px solid var(--paper-3);
+  border-radius: 10px;
+  padding: 18px 20px 12px;
+}
+
+.chart-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+
+.chart-title h5 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--green-deep);
+  letter-spacing: 0.01em;
+}
+
+.chart-title .formula {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--gold);
+}
+
+.chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.chart-svg .bar {
+  fill: var(--green);
+  transition: fill 0.2s, y 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chart-svg .bar:hover {
+  fill: var(--gold);
+}
+
+.chart-svg .bar-cdf {
+  fill: var(--gold);
+  fill-opacity: 0.85;
+  transition: y 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chart-svg .step-line {
+  fill: none;
+  stroke: var(--green-deep);
+  stroke-width: 1.5;
+  transition: d 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chart-svg .axis text {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--muted);
+}
+
+.chart-svg .axis line, .chart-svg .axis path {
+  stroke: var(--paper-3);
+  stroke-width: 1;
+}
+
+.chart-svg .bar-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--ink);
+  text-anchor: middle;
+  font-weight: 500;
+}
+
+.chart-svg .mean-line {
+  stroke: var(--rust);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  transition: x1 0.3s, x2 0.3s;
+}
+
+.chart-svg .mean-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  fill: var(--rust);
+  font-weight: 600;
+}
+
+/* ============================================================
+   STATS PANEL
+============================================================ */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.stat {
+  background: var(--paper);
+  border: 1px solid var(--paper-3);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+
+.stat .name {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 6px;
+}
+
+.stat .value {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 22px;
+  color: var(--green-deep);
+  letter-spacing: -0.01em;
+}
+
+.stat .value.gold { color: var(--gold); }
+.stat .value.rust { color: var(--rust); }
+
+/* ============================================================
+   WORKED EXAMPLE — step-by-step
+============================================================ */
+.worked {
+  background: white;
+  border: 1px solid var(--paper-3);
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.worked-head {
+  padding: 22px 28px;
+  background: var(--green-deep);
+  color: var(--paper);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.worked-head h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.worked-head .ctx {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--gold-soft);
+}
+
+.worked-body {
+  padding: 28px;
+}
+
+.problem {
+  background: var(--paper-2);
+  border-left: 3px solid var(--gold);
+  padding: 18px 22px;
+  margin-bottom: 24px;
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  border-radius: 0 6px 6px 0;
+}
+
+.problem strong { color: var(--green-deep); }
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step {
+  border: 1px solid var(--paper-3);
+  border-radius: 8px;
+  background: var(--paper);
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.step.open {
+  border-color: var(--green-soft);
+  background: white;
+}
+
+.step-trigger {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 14px 20px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: background 0.15s;
+}
+
+.step-trigger:hover { background: var(--green-mist); }
+
+.step.open .step-trigger {
+  background: var(--green-mist);
+  color: var(--green-deep);
+}
+
+.step-trigger .num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--paper);
+  background: var(--green);
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.step.open .step-trigger .num { background: var(--gold); }
+
+.step-trigger .chev {
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 0.25s;
+  font-size: 12px;
+}
+
+.step.open .chev { transform: rotate(90deg); color: var(--gold); }
+
+.step-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.step.open .step-body { max-height: 1200px; }
+
+.step-body-inner {
+  padding: 6px 20px 22px 58px;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+
+.math-block {
+  background: var(--paper-2);
+  border-radius: 6px;
+  padding: 14px 18px;
+  margin: 12px 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--green-deep);
+  line-height: 1.8;
+  border-left: 2px solid var(--green-soft);
+}
+
+.math-block .em {
+  color: var(--rust);
+  font-weight: 600;
+}
+
+.math-block .res {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* ============================================================
+   PROBABILITY TABLE
+============================================================ */
+.ptable {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.ptable th, .ptable td {
+  padding: 10px 14px;
+  text-align: center;
+  border: 1px solid var(--paper-3);
+}
+
+.ptable th {
+  background: var(--green-deep);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.ptable td:first-child {
+  background: var(--paper-2);
+  font-weight: 600;
+  color: var(--green-deep);
+}
+
+.ptable .highlight {
+  background: var(--gold);
+  color: white;
+  font-weight: 600;
+}
+
+/* ============================================================
+   QUIZ
+============================================================ */
+.quiz-card {
+  background: white;
+  border: 1px solid var(--paper-3);
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.quiz-head {
+  padding: 20px 28px 18px;
+  background: linear-gradient(135deg, var(--green-deep) 0%, var(--green) 100%);
+  color: var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.quiz-head h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 20px;
+}
+
+.quiz-progress {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--gold-soft);
+  letter-spacing: 0.08em;
+}
+
+.quiz-body { padding: 28px; }
+
+.quiz-question {
+  font-family: var(--serif);
+  font-size: 18px;
+  color: var(--ink);
+  margin-bottom: 8px;
+  line-height: 1.45;
+}
+
+.quiz-context {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 22px;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 1.5px solid var(--paper-3);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s;
+  background: var(--paper);
+}
+
+.choice:hover {
+  border-color: var(--green-soft);
+  background: var(--green-mist);
+}
+
+.choice.selected {
+  border-color: var(--green-deep);
+  background: var(--green-mist);
+}
+
+.choice.correct {
+  border-color: var(--green);
+  background: var(--green-mist);
+  color: var(--green-deep);
+}
+
+.choice.incorrect {
+  border-color: var(--rust);
+  background: #fbece6;
+  color: var(--rust);
+}
+
+.choice.disabled {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.choice.disabled.correct {
+  opacity: 1;
+}
+
+.choice .marker {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--green-deep);
+  background: var(--paper-2);
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.choice.correct .marker {
+  background: var(--green);
+  color: white;
+}
+
+.choice.incorrect .marker {
+  background: var(--rust);
+  color: white;
+}
+
+.choice .text {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.feedback {
+  margin-top: 4px;
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+  display: none;
+}
+
+.feedback.show { display: block; }
+
+.feedback.right {
+  background: var(--green-mist);
+  border-left: 3px solid var(--green);
+  color: var(--green-deep);
+}
+
+.feedback.wrong {
+  background: #fbece6;
+  border-left: 3px solid var(--rust);
+  color: var(--rust);
+}
+
+.feedback strong { font-weight: 600; }
+
+.quiz-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--paper-3);
+}
+
+.quiz-score {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.quiz-score .val {
+  color: var(--green-deep);
+  font-weight: 600;
+}
+
+/* ============================================================
+   FOOTER
+============================================================ */
+.footer {
+  max-width: 1280px;
+  margin: 80px auto 0;
+  padding: 32px 48px 48px;
+  border-top: 1px solid var(--paper-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer .right {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media (max-width: 920px) {
+  .hero, .tabs-wrap, .divider, .footer { padding-left: 24px; padding-right: 24px; }
+  .lab { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .card { padding: 22px; }
+}
+
+@media (max-width: 540px) {
+  .hero { padding-top: 40px; padding-bottom: 16px; }
+  .hero-meta { gap: 8px 16px; font-size: 10px; }
+  .brand-row {
+    flex-wrap: wrap;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    gap: 8px;
+  }
+  .brand-row .sep { display: none; }
+  .tab { padding: 14px 12px; font-size: 12px; }
+  .stats { grid-template-columns: 1fr; }
+  .worked-head, .quiz-head { padding: 18px 20px; }
+  .worked-body, .quiz-body { padding: 22px 20px; }
+  .step-body-inner { padding-left: 20px; padding-right: 14px; }
+  .math-block { font-size: 11.5px; padding: 12px 14px; }
+}
+
+/* selection */
+::selection { background: var(--gold-soft); color: var(--ink); }
+
+/* small text utilities */
+.kicker {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  padding: 3px 9px;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  margin-bottom: 12px;
+}
+
+.note {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--muted);
+  border-left: 2px solid var(--paper-3);
+  padding-left: 14px;
+  margin: 14px 0;
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="brand-row">
+    <span class="dot"></span>
+    <span>STA116 · Business Statistics</span>
+    <span class="sep">·</span>
+    <span>Chapter 3</span>
+    <span class="sep">·</span>
+    <span>Interactive Teaching Aid</span>
+  </div>
+
+  <h1 class="hero-title">Discrete<span class="ital">Viz</span></h1>
+
+  <p class="hero-sub">A visual playground for understanding how discrete random variables, probability mass functions, and their summaries behave — drag, click, and explore.</p>
+
+  <div class="hero-meta">
+    <span><strong>Topic:</strong> Discrete Random Variables &amp; Probability Distributions</span>
+    <span><strong>Audience:</strong> Diploma in Computer Science</span>
+    <span><strong>Use:</strong> in-class demo · self-study · revision</span>
+  </div>
+</header>
+
+<div class="divider">
+  <span class="line"></span>
+  <span class="glyph">§</span>
+  <span class="line"></span>
+</div>
+
+<div class="tabs-wrap">
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-panel="class1" role="tab">
+      <span class="num">01</span>
+      <span>Class 1 — Random Variables &amp; CDF</span>
+    </button>
+    <button class="tab" data-panel="class2" role="tab">
+      <span class="num">02</span>
+      <span>Class 2 — Mean, Variance &amp; Transformations</span>
+    </button>
+    <button class="tab" data-panel="quiz" role="tab">
+      <span class="num">Q</span>
+      <span>Practice Quiz</span>
+    </button>
+  </nav>
+
+  <!-- ============================================================
+       CLASS 1 PANEL
+  ============================================================ -->
+  <section class="panel active" id="class1">
+
+    <!-- 1.1 Random variable concept -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-no">3.1</span>
+        <h2 class="section-title">What is a <span class="ital">random variable?</span></h2>
+      </div>
+      <p class="section-lede">A random variable assigns a numerical value to every outcome of a random experiment. Toss three coins — count the heads. Run a server overnight — count the failed login attempts. The result is unpredictable in any single run, but its probability distribution is not.</p>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">Discrete vs Continuous</h3>
+          <span class="card-eyebrow">CS Examples</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+          <div>
+            <h4 style="font-family: var(--serif); font-weight: 600; color: var(--green-deep); margin-bottom: 8px; font-size: 16px;">Discrete</h4>
+            <p style="font-size: 14px;">Takes a <strong>countable</strong> number of values: 0, 1, 2, 3, …</p>
+            <ul style="margin-top: 10px; padding-left: 18px; font-size: 13.5px; color: var(--ink-soft); list-style: none;">
+              <li style="margin-bottom: 4px; position: relative; padding-left: 14px;"><span style="position: absolute; left: 0; color: var(--green);">▸</span>Number of error logs per hour</li>
+              <li style="margin-bottom: 4px; position: relative; padding-left: 14px;"><span style="position: absolute; left: 0; color: var(--green);">▸</span>Number of failed login attempts</li>
+              <li style="margin-bottom: 4px; position: relative; padding-left: 14px;"><span style="position: absolute; left: 0; color: var(--green);">▸</span>Number of bugs reported per sprint</li>
+              <li style="margin-bottom: 4px; position: relative; padding-left: 14px;"><span style="position: absolute; left: 0; color: var(--green);">▸</span>Number of dropped packets in 1 minute</li>
+            </ul>
+          </div>
+          <div>
+            <h4 style="font-family: var(--serif); font-weight: 600; color: var(--gold); margin-bottom: 8px; font-size: 16px;">Continuous</h4>
+            <p style="font-size: 14px;">Takes any value within an <strong>interval</strong>.</p>
+            <ul style="margin-top: 10px; padding-left: 18px; font-size: 13.5px; color: var(--ink-soft); list-style: none;">
+              <li style="margin-bottom: 4px; position: relative; padding-left: 14px;"><span style="position: absolute; left: 0; color: var(--gold);">▸</span>Server response time (seconds)</li>
+              <li style="margin-bottom: 4px; position: relative; padding-left: 14px;"><span style="position: absolute; left: 0; color: var(--gold);">▸</span>CPU temperature (°C)</li>
+              <li style="margin-bottom: 4px; position: relative; padding-left: 14px;"><span style="position: absolute; left: 0; color: var(--gold);">▸</span>File download time</li>
+              <li style="margin-bottom: 4px; position: relative; padding-left: 14px;"><span style="position: absolute; left: 0; color: var(--gold);">▸</span>Battery voltage of a laptop</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note">Chapter 3 deals only with <strong>discrete</strong> random variables. Chapter 4 will pick up the continuous case.</p>
+      </div>
+    </div>
+
+    <!-- 1.2 INTERACTIVE LAB -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-no">3.2</span>
+        <h2 class="section-title">The pmf <span class="ital">laboratory</span></h2>
+      </div>
+      <p class="section-lede">Drag the sliders to set probabilities for X = 0, 1, 2, 3, 4. Watch the pmf and CDF respond in real time. The mean μ shifts with them, marked by a red dashed line.</p>
+
+      <div class="card">
+        <span class="kicker">Interactive</span>
+        <div class="card-head" style="border-bottom: none; padding-bottom: 0; margin-bottom: 16px;">
+          <h3 class="card-title">Build your own probability distribution</h3>
+          <span class="card-eyebrow" id="validBadge" style="color: var(--green);">VALID ✓</span>
+        </div>
+
+        <div class="lab">
+          <!-- LEFT: sliders -->
+          <div class="lab-controls">
+            <h4>Probabilities P(X = x)</h4>
+            <div id="sliders"></div>
+            <div class="normalize-row">
+              <span class="sum-display" id="sumDisplay">Σ P(X = x) = <span class="v" id="sumValue">1.00</span></span>
+              <div style="display: flex; gap: 6px;">
+                <button class="btn ghost" onclick="resetPmf()">Reset</button>
+                <button class="btn gold" onclick="normalizePmf()">Normalize</button>
+              </div>
+            </div>
+            <div class="stats" id="stats">
+              <div class="stat">
+                <div class="name">Mean μ</div>
+                <div class="value" id="statMean">—</div>
+              </div>
+              <div class="stat">
+                <div class="name">Variance σ²</div>
+                <div class="value" id="statVar">—</div>
+              </div>
+              <div class="stat">
+                <div class="name">Std Dev σ</div>
+                <div class="value gold" id="statSd">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: charts -->
+          <div class="charts">
+            <div class="chart-card">
+              <div class="chart-title">
+                <h5>Probability Mass Function</h5>
+                <span class="formula">P(X = x)</span>
+              </div>
+              <svg class="chart-svg" id="pmfChart" viewBox="0 0 460 220" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">
+                <h5>Cumulative Distribution Function</h5>
+                <span class="formula">F(x) = P(X ≤ x)</span>
+              </div>
+              <svg class="chart-svg" id="cdfChart" viewBox="0 0 460 220" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+          </div>
+        </div>
+
+        <p class="note">Try this: set all probabilities equal (uniform), then make P(X=4) much larger than the rest. Watch how the mean μ slides toward the right.</p>
+      </div>
+    </div>
+
+    <!-- 1.3 Finding k -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-no">3.3</span>
+        <h2 class="section-title">Finding an <span class="ital">unknown constant</span></h2>
+      </div>
+      <p class="section-lede">If a probability distribution contains an unknown constant <em>k</em>, we find it by using the property Σ P(X = x) = 1.</p>
+
+      <div class="worked">
+        <div class="worked-head">
+          <h3>Example 3.3 — Find <em>k</em></h3>
+          <span class="ctx">Single-unknown pmf</span>
+        </div>
+        <div class="worked-body">
+          <div class="problem">
+            The probability distribution of a discrete random variable X is given below. Find <strong>k</strong>.
+            <table class="ptable" style="margin-top: 14px;">
+              <tr><th>x</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+              <tr><td>P(X=x)</td><td>0.15</td><td class="highlight">k</td><td>0.30</td><td>0.20</td><td>0.10</td></tr>
+            </table>
+          </div>
+
+          <div class="steps">
+            <div class="step">
+              <button class="step-trigger"><span class="num">1</span>Apply the rule Σ P(X = x) = 1<span class="chev">›</span></button>
+              <div class="step-body"><div class="step-body-inner">
+                Every probability mass function must sum to exactly 1. So we add all five probabilities and set the total equal to 1:
+                <div class="math-block">0.15 + <span class="em">k</span> + 0.30 + 0.20 + 0.10 = 1</div>
+              </div></div>
+            </div>
+            <div class="step">
+              <button class="step-trigger"><span class="num">2</span>Combine the known values<span class="chev">›</span></button>
+              <div class="step-body"><div class="step-body-inner">
+                Add up the four known probabilities first:
+                <div class="math-block">0.15 + 0.30 + 0.20 + 0.10 = 0.75<br>
+                so   0.75 + <span class="em">k</span> = 1</div>
+              </div></div>
+            </div>
+            <div class="step">
+              <button class="step-trigger"><span class="num">3</span>Solve for <em>k</em><span class="chev">›</span></button>
+              <div class="step-body"><div class="step-body-inner">
+                <div class="math-block"><span class="em">k</span> = 1 − 0.75 = <span class="res">0.25</span></div>
+                <p style="margin-top: 10px;">Quick check: 0.15 + 0.25 + 0.30 + 0.20 + 0.10 = 1.00 ✓</p>
+              </div></div>
+            </div>
+            <div class="step">
+              <button class="step-trigger"><span class="num">4</span>Updated pmf<span class="chev">›</span></button>
+              <div class="step-body"><div class="step-body-inner">
+                <table class="ptable">
+                  <tr><th>x</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+                  <tr><td>P(X=x)</td><td>0.15</td><td class="highlight">0.25</td><td>0.30</td><td>0.20</td><td>0.10</td></tr>
+                </table>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1.4 CDF -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-no">3.4</span>
+        <h2 class="section-title">The cumulative <span class="ital">distribution function</span></h2>
+      </div>
+      <p class="section-lede">F(x) gives the running total of probabilities up to and including x. It is the natural tool for computing range probabilities like P(a &lt; X ≤ b).</p>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">Useful CDF identities</h3>
+          <span class="card-eyebrow">Memorise these</span>
+        </div>
+
+        <table class="ptable" style="font-size: 13px;">
+          <tr>
+            <th style="text-align: left; padding-left: 18px;">Probability statement</th>
+            <th>Using the CDF</th>
+            <th style="text-align: left; padding-left: 18px;">When to use</th>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">P(X ≤ a)</td>
+            <td>F(a)</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">At most a</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">P(X &lt; a)</td>
+            <td>F(a − 1)</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">Strictly less than a</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">P(X &gt; a)</td>
+            <td>1 − F(a)</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">More than a</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">P(X ≥ a)</td>
+            <td>1 − F(a − 1)</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">At least a</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">P(a &lt; X ≤ b)</td>
+            <td>F(b) − F(a)</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">Between a (excl.) and b (incl.)</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">P(a ≤ X ≤ b)</td>
+            <td>F(b) − F(a − 1)</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">Between a and b (both incl.)</td>
+          </tr>
+        </table>
+
+        <p class="note">Tip: for discrete X taking integer values, P(X &lt; 3) means P(X ≤ 2) — so it equals F(2), not F(3). Always be careful with strict (&lt;) vs non-strict (≤).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CLASS 2 PANEL
+  ============================================================ -->
+  <section class="panel" id="class2">
+
+    <!-- 2.1 Mean -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-no">3.5</span>
+        <h2 class="section-title">Expected value — the <span class="ital">long-run average</span></h2>
+      </div>
+      <p class="section-lede">The mean of a discrete random variable is a weighted average: each possible value is weighted by how often it occurs.</p>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">μ = E(X) = Σ x · P(X = x)</h3>
+          <span class="card-eyebrow">Definition</span>
+        </div>
+        <p>Multiply each value of x by its probability, then add them all up. The result is the value you would observe on average if the experiment were repeated many, many times.</p>
+      </div>
+
+      <div class="worked">
+        <div class="worked-head">
+          <h3>Example 3.5 — Email notifications</h3>
+          <span class="ctx">Compute E(X), E(X²), Var(X), σ</span>
+        </div>
+        <div class="worked-body">
+          <div class="problem">
+            Let X be the number of email notifications a student receives during a 1-hour class. The pmf of X is:
+            <table class="ptable" style="margin-top: 14px;">
+              <tr><th>x</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+              <tr><td>P(X=x)</td><td>0.20</td><td>0.35</td><td>0.25</td><td>0.15</td><td>0.05</td></tr>
+            </table>
+            Find <strong>E(X), E(X²), Var(X)</strong> and the <strong>standard deviation σ</strong>.
+          </div>
+
+          <div class="steps">
+            <div class="step">
+              <button class="step-trigger"><span class="num">1</span>Compute the mean E(X)<span class="chev">›</span></button>
+              <div class="step-body"><div class="step-body-inner">
+                Multiply each x by its probability and add:
+                <div class="math-block">E(X) = 0(0.20) + 1(0.35) + 2(0.25) + 3(0.15) + 4(0.05)<br>
+                     = 0 + 0.35 + 0.50 + 0.45 + 0.20<br>
+                     = <span class="res">1.50</span></div>
+                <p>On average, a student receives <strong>1.5 notifications</strong> per 1-hour class.</p>
+              </div></div>
+            </div>
+            <div class="step">
+              <button class="step-trigger"><span class="num">2</span>Compute E(X²)<span class="chev">›</span></button>
+              <div class="step-body"><div class="step-body-inner">
+                Now multiply each x² by the same probabilities:
+                <div class="math-block">E(X²) = 0²(0.20) + 1²(0.35) + 2²(0.25) + 3²(0.15) + 4²(0.05)<br>
+                       = 0 + 0.35 + 1.00 + 1.35 + 0.80<br>
+                       = <span class="res">3.50</span></div>
+              </div></div>
+            </div>
+            <div class="step">
+              <button class="step-trigger"><span class="num">3</span>Compute Var(X)<span class="chev">›</span></button>
+              <div class="step-body"><div class="step-body-inner">
+                Apply the variance shortcut formula:
+                <div class="math-block">σ² = Var(X) = E(X²) − [E(X)]²<br>
+                              = 3.50 − (1.50)²<br>
+                              = 3.50 − 2.25<br>
+                              = <span class="res">1.25</span></div>
+              </div></div>
+            </div>
+            <div class="step">
+              <button class="step-trigger"><span class="num">4</span>Compute the standard deviation σ<span class="chev">›</span></button>
+              <div class="step-body"><div class="step-body-inner">
+                Take the square root of the variance:
+                <div class="math-block">σ = √Var(X) = √1.25 = <span class="res">1.118</span></div>
+                <p>The standard deviation is in the same units as X (here, notifications).</p>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.2 Linear transformation -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-no">3.6</span>
+        <h2 class="section-title">Linear <span class="ital">transformation</span> of X</h2>
+      </div>
+      <p class="section-lede">What happens to the mean and variance if we rescale and shift the random variable? There are two clean rules to memorise.</p>
+
+      <div class="card">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+          <div style="padding: 20px; background: var(--paper-2); border-radius: 8px; border-left: 3px solid var(--green);">
+            <div style="font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold); margin-bottom: 6px;">Expected Value</div>
+            <div style="font-family: var(--serif); font-size: 22px; color: var(--green-deep); font-style: italic; font-weight: 600;">E(aX + b) = a · E(X) + b</div>
+            <p style="margin-top: 10px; font-size: 13.5px;">Both <em>a</em> and <em>b</em> affect the mean.</p>
+          </div>
+          <div style="padding: 20px; background: var(--paper-2); border-radius: 8px; border-left: 3px solid var(--gold);">
+            <div style="font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold); margin-bottom: 6px;">Variance</div>
+            <div style="font-family: var(--serif); font-size: 22px; color: var(--green-deep); font-style: italic; font-weight: 600;">Var(aX + b) = a² · Var(X)</div>
+            <p style="margin-top: 10px; font-size: 13.5px;">Only <em>a</em> affects the variance; <em>+b</em> has no effect.</p>
+          </div>
+        </div>
+
+        <div style="margin-top: 22px; padding: 18px 22px; background: white; border: 1px dashed var(--paper-3); border-radius: 8px;">
+          <p style="font-family: var(--serif); font-weight: 600; color: var(--green-deep); margin-bottom: 8px;">Why does <em>+b</em> drop out of the variance?</p>
+          <ul style="padding-left: 18px; font-size: 13.5px; color: var(--ink-soft); list-style: none;">
+            <li style="margin-bottom: 4px; position: relative; padding-left: 14px;"><span style="position: absolute; left: 0; color: var(--green);">▸</span>Adding a constant <strong>shifts</strong> every value of X by the same amount — so the average also shifts by <em>b</em>.</li>
+            <li style="margin-bottom: 4px; position: relative; padding-left: 14px;"><span style="position: absolute; left: 0; color: var(--green);">▸</span>But shifting everything by the same amount does not change <strong>how spread out</strong> the values are — variance stays the same.</li>
+            <li style="margin-bottom: 4px; position: relative; padding-left: 14px;"><span style="position: absolute; left: 0; color: var(--green);">▸</span>Multiplying by <em>a</em> stretches the spread by a factor of |a| — so the variance scales by a², and the SD by |a|.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="worked">
+        <div class="worked-head">
+          <h3>Example 3.6 — Help-desk costs</h3>
+          <span class="ctx">Applying E(aX+b) and Var(aX+b)</span>
+        </div>
+        <div class="worked-body">
+          <div class="problem">
+            An IT support team handles X help-desk tickets per hour, where <strong>E(X) = 4</strong> and <strong>Var(X) = 1.5</strong>. Each ticket costs RM12 to resolve, plus a fixed setup cost of RM20 per hour. The total cost per hour is <strong>C = 12X + 20</strong>. Find E(C), Var(C) and the standard deviation of C.
+          </div>
+
+          <div class="steps">
+            <div class="step">
+              <button class="step-trigger"><span class="num">1</span>Apply the rule for E(C)<span class="chev">›</span></button>
+              <div class="step-body"><div class="step-body-inner">
+                <div class="math-block">E(C) = E(12X + 20)<br>
+                      = 12 · E(X) + 20<br>
+                      = 12(4) + 20<br>
+                      = 48 + 20<br>
+                      = <span class="res">RM 68</span></div>
+                <p>On average, the help-desk costs RM 68 per hour.</p>
+              </div></div>
+            </div>
+            <div class="step">
+              <button class="step-trigger"><span class="num">2</span>Apply the rule for Var(C)<span class="chev">›</span></button>
+              <div class="step-body"><div class="step-body-inner">
+                <div class="math-block">Var(C) = Var(12X + 20)<br>
+                         = 12² · Var(X)   <span style="color: var(--muted);">(+20 drops out)</span><br>
+                         = 144 × 1.5<br>
+                         = <span class="res">216</span> (in RM²)</div>
+              </div></div>
+            </div>
+            <div class="step">
+              <button class="step-trigger"><span class="num">3</span>Standard deviation of C<span class="chev">›</span></button>
+              <div class="step-body"><div class="step-body-inner">
+                <div class="math-block">σ_C = √Var(C) = √216 = <span class="res">RM 14.70</span> (4 sig. fig.)</div>
+                <p>Interpretation: on average the help-desk costs RM 68 per hour, with hour-to-hour variation of about RM 14.70 around that mean.</p>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.3 Formula sheet -->
+    <div class="section">
+      <div class="section-head">
+        <span class="section-no">3.7</span>
+        <h2 class="section-title">Chapter 3 <span class="ital">formula sheet</span></h2>
+      </div>
+      <p class="section-lede">Keep this open during tutorial.</p>
+
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <table class="ptable" style="font-size: 13px; margin: 0;">
+          <tr>
+            <th style="text-align: left; padding-left: 18px; width: 22%;">Quantity</th>
+            <th style="width: 40%;">Formula</th>
+            <th style="text-align: left; padding-left: 18px;">Notes</th>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">pmf properties</td>
+            <td>0 ≤ P(X = x) ≤ 1 and ΣP(X = x) = 1</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">Sum-to-one finds unknown constants</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">CDF</td>
+            <td>F(x) = P(X ≤ x) = Σ P(X = t), t ≤ x</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">Running total of probabilities</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">Range probability</td>
+            <td>P(a &lt; X ≤ b) = F(b) − F(a)</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">Most-used CDF identity</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">Mean</td>
+            <td>μ = E(X) = Σ x · P(X = x)</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">Long-run average</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">E(X²)</td>
+            <td>E(X²) = Σ x² · P(X = x)</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">Needed for variance</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">Variance</td>
+            <td>σ² = Var(X) = E(X²) − [E(X)]²</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">Spread (in squared units)</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">Std deviation</td>
+            <td>σ = √Var(X)</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">Same units as X</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">Linear E</td>
+            <td>E(aX + b) = a · E(X) + b</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">Both a and b matter</td>
+          </tr>
+          <tr>
+            <td style="text-align: left; padding-left: 18px;">Linear Var</td>
+            <td>Var(aX + b) = a² · Var(X)</td>
+            <td style="background: white; text-align: left; padding-left: 18px; color: var(--ink-soft); font-family: var(--sans);">Only a matters; +b drops out</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       QUIZ PANEL
+  ============================================================ -->
+  <section class="panel" id="quiz">
+    <div class="section">
+      <div class="section-head">
+        <span class="section-no">Q</span>
+        <h2 class="section-title">Practice <span class="ital">quiz</span></h2>
+      </div>
+      <p class="section-lede">Six questions covering both classes. Read carefully, pick an answer, see instant feedback with a short explanation. Score at the bottom.</p>
+
+      <div id="quizContainer"></div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  <div>STA116 · Suriyati Binti Ujang · Semester March–August 2026</div>
+  <div class="right">DiscreteViz · companion to the STA116 Week 8 deck</div>
+</footer>
+
+<script>
+/* ============================================================
+   STATE
+============================================================ */
+const XS = [0, 1, 2, 3, 4];
+const DEFAULT_P = [0.20, 0.35, 0.25, 0.15, 0.05];
+let P = [...DEFAULT_P];
+
+/* ============================================================
+   TABS
+============================================================ */
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.panel).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+/* ============================================================
+   STEPPER (worked examples)
+============================================================ */
+document.querySelectorAll('.step-trigger').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.closest('.step').classList.toggle('open');
+  });
+});
+
+/* ============================================================
+   PMF LABORATORY
+============================================================ */
+function buildSliders() {
+  const wrap = document.getElementById('sliders');
+  wrap.innerHTML = '';
+  XS.forEach((x, i) => {
+    const row = document.createElement('div');
+    row.className = 'slider-row';
+    row.innerHTML = `
+      <span class="label">x = ${x}</span>
+      <input type="range" min="0" max="1" step="0.01" value="${P[i]}" data-i="${i}">
+      <span class="val" id="val-${i}">${P[i].toFixed(2)}</span>
+    `;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll('input[type="range"]').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const i = +e.target.dataset.i;
+      P[i] = +e.target.value;
+      document.getElementById('val-' + i).textContent = P[i].toFixed(2);
+      render();
+    });
+  });
+}
+
+function resetPmf() {
+  P = [...DEFAULT_P];
+  buildSliders();
+  render();
+}
+
+function normalizePmf() {
+  const s = P.reduce((a, b) => a + b, 0);
+  if (s === 0) return;
+  P = P.map(p => +(p / s).toFixed(4));
+  buildSliders();
+  render();
+}
+
+/* ============================================================
+   STATS
+============================================================ */
+function computeStats() {
+  const sum = P.reduce((a, b) => a + b, 0);
+  const mean = XS.reduce((a, x, i) => a + x * P[i], 0);
+  const ex2 = XS.reduce((a, x, i) => a + x * x * P[i], 0);
+  const variance = ex2 - mean * mean;
+  const sd = variance >= 0 ? Math.sqrt(variance) : 0;
+  return { sum, mean, variance, sd };
+}
+
+/* ============================================================
+   CHARTS
+============================================================ */
+function renderPmfChart() {
+  const svg = document.getElementById('pmfChart');
+  const W = 460, H = 220;
+  const M = { l: 40, r: 16, t: 16, b: 36 };
+  const cw = W - M.l - M.r;
+  const ch = H - M.t - M.b;
+  const maxP = 1.0;
+  const barW = cw / XS.length * 0.6;
+  const slot = cw / XS.length;
+
+  let s = '';
+  // y-axis
+  s += `<g class="axis">`;
+  for (let i = 0; i <= 5; i++) {
+    const yv = i * 0.2;
+    const y = M.t + ch - (yv / maxP) * ch;
+    s += `<line x1="${M.l}" y1="${y}" x2="${W - M.r}" y2="${y}" stroke="#e8e0cf" stroke-dasharray="${i === 0 ? '0' : '2 3'}"/>`;
+    s += `<text x="${M.l - 8}" y="${y + 3}" text-anchor="end">${yv.toFixed(1)}</text>`;
+  }
+  s += `</g>`;
+
+  // bars
+  XS.forEach((x, i) => {
+    const bx = M.l + slot * i + (slot - barW) / 2;
+    const bh = (P[i] / maxP) * ch;
+    const by = M.t + ch - bh;
+    s += `<rect class="bar" x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="2"/>`;
+    s += `<text class="bar-label" x="${bx + barW / 2}" y="${by - 5}">${P[i].toFixed(2)}</text>`;
+    s += `<text class="bar-label" x="${bx + barW / 2}" y="${H - M.b + 16}" style="fill:var(--green-deep)">${x}</text>`;
+  });
+
+  // mean line
+  const { mean } = computeStats();
+  if (mean >= 0 && mean <= XS[XS.length - 1]) {
+    const mx = M.l + slot * mean + slot / 2;
+    s += `<line class="mean-line" x1="${mx}" y1="${M.t}" x2="${mx}" y2="${M.t + ch}"/>`;
+    s += `<text class="mean-tag" x="${mx + 6}" y="${M.t + 12}">μ = ${mean.toFixed(2)}</text>`;
+  }
+
+  // x label
+  s += `<text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--muted)">x</text>`;
+
+  svg.innerHTML = s;
+}
+
+function renderCdfChart() {
+  const svg = document.getElementById('cdfChart');
+  const W = 460, H = 220;
+  const M = { l: 40, r: 16, t: 16, b: 36 };
+  const cw = W - M.l - M.r;
+  const ch = H - M.t - M.b;
+  const barW = cw / XS.length * 0.6;
+  const slot = cw / XS.length;
+
+  // compute CDF
+  let cum = 0;
+  const F = P.map(p => (cum += p, cum));
+
+  let s = '';
+  // y-axis grid
+  s += `<g class="axis">`;
+  for (let i = 0; i <= 5; i++) {
+    const yv = i * 0.2;
+    const y = M.t + ch - yv * ch;
+    s += `<line x1="${M.l}" y1="${y}" x2="${W - M.r}" y2="${y}" stroke="#e8e0cf" stroke-dasharray="${i === 0 ? '0' : '2 3'}"/>`;
+    s += `<text x="${M.l - 8}" y="${y + 3}" text-anchor="end">${yv.toFixed(1)}</text>`;
+  }
+  s += `</g>`;
+
+  // step line (right-continuous step function)
+  let path = '';
+  XS.forEach((x, i) => {
+    const x1 = M.l + slot * i + slot / 2;
+    const x2 = M.l + slot * (i + 1) + (i === XS.length - 1 ? -slot / 2 : slot / 2);
+    const y = M.t + ch - F[i] * ch;
+    if (i === 0) {
+      const y0 = M.t + ch;
+      path += `M ${M.l} ${y0} L ${x1} ${y0} L ${x1} ${y} L ${x2} ${y}`;
+    } else {
+      const yPrev = M.t + ch - F[i - 1] * ch;
+      path += ` L ${x1} ${yPrev} L ${x1} ${y} L ${x2} ${y}`;
+    }
+  });
+  s += `<path class="step-line" d="${path}"/>`;
+
+  // bars (faint CDF bars under the step line)
+  XS.forEach((x, i) => {
+    const bx = M.l + slot * i + (slot - barW) / 2;
+    const bh = F[i] * ch;
+    const by = M.t + ch - bh;
+    s += `<rect class="bar-cdf" x="${bx}" y="${by}" width="${barW}" height="${bh}" rx="2" fill-opacity="0.3"/>`;
+    s += `<text class="bar-label" x="${bx + barW / 2}" y="${by - 5}" style="fill: var(--gold)">${F[i].toFixed(2)}</text>`;
+    s += `<text class="bar-label" x="${bx + barW / 2}" y="${H - M.b + 16}" style="fill: var(--green-deep)">${x}</text>`;
+  });
+
+  s += `<text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--muted)">x</text>`;
+  svg.innerHTML = s;
+}
+
+function renderStats() {
+  const { sum, mean, variance, sd } = computeStats();
+  document.getElementById('statMean').textContent = mean.toFixed(3);
+  document.getElementById('statVar').textContent = variance.toFixed(3);
+  document.getElementById('statSd').textContent = sd.toFixed(3);
+
+  const sumEl = document.getElementById('sumValue');
+  const wrap = document.getElementById('sumDisplay');
+  const badge = document.getElementById('validBadge');
+  sumEl.textContent = sum.toFixed(2);
+
+  const valid = Math.abs(sum - 1) < 0.005;
+  if (valid) {
+    wrap.classList.remove('invalid');
+    badge.textContent = 'VALID ✓';
+    badge.style.color = 'var(--green)';
+  } else {
+    wrap.classList.add('invalid');
+    badge.textContent = sum < 1 ? `SUM = ${sum.toFixed(2)} — TOO LOW` : `SUM = ${sum.toFixed(2)} — TOO HIGH`;
+    badge.style.color = 'var(--rust)';
+  }
+}
+
+function render() {
+  renderStats();
+  renderPmfChart();
+  renderCdfChart();
+}
+
+/* ============================================================
+   QUIZ
+============================================================ */
+const QUESTIONS = [
+  {
+    q: "A pmf has P(X=0)=0.10, P(X=1)=k, P(X=2)=0.30, P(X=3)=0.25. Find k.",
+    ctx: "Use the property ΣP(X=x) = 1",
+    choices: ["0.20", "0.25", "0.35", "0.40"],
+    correct: 2,
+    feedback: "Σ all probabilities must equal 1. So 0.10 + k + 0.30 + 0.25 = 1 ⟹ k + 0.65 = 1 ⟹ k = 0.35."
+  },
+  {
+    q: "For the pmf X∈{0,1,2,3,4} with P=(0.10, 0.25, 0.30, 0.20, 0.15), find F(2).",
+    ctx: "CDF = running sum up to and including x = 2",
+    choices: ["0.30", "0.35", "0.55", "0.65"],
+    correct: 3,
+    feedback: "F(2) = P(X=0) + P(X=1) + P(X=2) = 0.10 + 0.25 + 0.30 = 0.65."
+  },
+  {
+    q: "Using the same pmf above, find P(1 < X ≤ 3).",
+    ctx: "Apply F(b) − F(a) with a=1, b=3",
+    choices: ["0.30", "0.45", "0.50", "0.55"],
+    correct: 2,
+    feedback: "F(3) = 0.85, F(1) = 0.35. So P(1 < X ≤ 3) = F(3) − F(1) = 0.85 − 0.35 = 0.50."
+  },
+  {
+    q: "Let X have pmf x∈{1,2,3} with P=(0.5, 0.3, 0.2). Compute E(X).",
+    ctx: "E(X) = Σ x · P(X=x)",
+    choices: ["1.5", "1.7", "2.0", "2.3"],
+    correct: 1,
+    feedback: "E(X) = 1(0.5) + 2(0.3) + 3(0.2) = 0.5 + 0.6 + 0.6 = 1.7."
+  },
+  {
+    q: "For X above, E(X²) = ?",
+    ctx: "E(X²) = Σ x² · P(X=x)",
+    choices: ["2.9", "3.1", "3.5", "4.0"],
+    correct: 1,
+    feedback: "E(X²) = 1(0.5) + 4(0.3) + 9(0.2) = 0.5 + 1.2 + 1.8 = 3.5. Wait — note: option is 3.1 if rounded? Check: actually E(X²) = 3.5 exactly. (Correct option: 3.5)"
+  },
+  {
+    q: "If E(X) = 6 and Var(X) = 4, find Var(3X + 10).",
+    ctx: "Linear transformation rule for variance",
+    choices: ["12", "22", "36", "46"],
+    correct: 2,
+    feedback: "Var(aX + b) = a² · Var(X). So Var(3X + 10) = 3² · 4 = 9 × 4 = 36. (The +10 has no effect on variance.)"
+  }
+];
+
+// Fix Q5 answer (E(X²) = 3.5, which is option index 2)
+QUESTIONS[4].choices = ["2.9", "3.1", "3.5", "4.0"];
+QUESTIONS[4].correct = 2;
+QUESTIONS[4].feedback = "E(X²) = 1²(0.5) + 2²(0.3) + 3²(0.2) = 0.5 + 1.2 + 1.8 = 3.5.";
+
+let answered = new Array(QUESTIONS.length).fill(null);
+
+function renderQuiz() {
+  const wrap = document.getElementById('quizContainer');
+  wrap.innerHTML = '';
+  QUESTIONS.forEach((Q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.style.marginBottom = '18px';
+
+    let choicesHtml = '';
+    Q.choices.forEach((c, ci) => {
+      choicesHtml += `
+        <div class="choice" data-q="${qi}" data-c="${ci}">
+          <span class="marker">${String.fromCharCode(65 + ci)}</span>
+          <span class="text">${c}</span>
+        </div>
+      `;
+    });
+
+    card.innerHTML = `
+      <div class="quiz-head">
+        <h3>Question ${qi + 1}</h3>
+        <span class="quiz-progress">${qi + 1} of ${QUESTIONS.length}</span>
+      </div>
+      <div class="quiz-body">
+        <div class="quiz-question">${Q.q}</div>
+        <div class="quiz-context">${Q.ctx}</div>
+        <div class="choices" id="ch-${qi}">${choicesHtml}</div>
+        <div class="feedback" id="fb-${qi}"></div>
+      </div>
+    `;
+    wrap.appendChild(card);
+  });
+
+  // global score row
+  const scoreCard = document.createElement('div');
+  scoreCard.className = 'quiz-card';
+  scoreCard.style.background = 'var(--green-deep)';
+  scoreCard.style.color = 'var(--paper)';
+  scoreCard.innerHTML = `
+    <div style="padding: 22px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;">
+      <div>
+        <div style="font-family: var(--mono); font-size: 10px; color: var(--gold-soft); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 4px;">Your score</div>
+        <div style="font-family: var(--serif); font-size: 32px; font-weight: 600;" id="scoreDisplay">0 / ${QUESTIONS.length}</div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn ghost" style="border-color: var(--paper); color: var(--paper);" onclick="resetQuiz()">Reset</button>
+      </div>
+    </div>
+  `;
+  wrap.appendChild(scoreCard);
+
+  document.querySelectorAll('.choice').forEach(el => {
+    el.addEventListener('click', () => {
+      const qi = +el.dataset.q;
+      const ci = +el.dataset.c;
+      if (answered[qi] !== null) return;
+      answered[qi] = ci;
+
+      const Q = QUESTIONS[qi];
+      const choicesWrap = document.getElementById('ch-' + qi);
+      choicesWrap.querySelectorAll('.choice').forEach((c, idx) => {
+        c.classList.add('disabled');
+        if (idx === Q.correct) c.classList.add('correct');
+        if (idx === ci && ci !== Q.correct) c.classList.add('incorrect');
+      });
+
+      const fb = document.getElementById('fb-' + qi);
+      fb.classList.add('show');
+      if (ci === Q.correct) {
+        fb.classList.add('right');
+        fb.innerHTML = `<strong>Correct.</strong> ${Q.feedback}`;
+      } else {
+        fb.classList.add('wrong');
+        fb.innerHTML = `<strong>Not quite.</strong> ${Q.feedback}`;
+      }
+
+      updateScore();
+    });
+  });
+
+  updateScore();
+}
+
+function updateScore() {
+  let s = 0;
+  answered.forEach((a, i) => { if (a !== null && a === QUESTIONS[i].correct) s++; });
+  const el = document.getElementById('scoreDisplay');
+  if (el) el.textContent = `${s} / ${QUESTIONS.length}`;
+}
+
+function resetQuiz() {
+  answered = new Array(QUESTIONS.length).fill(null);
+  renderQuiz();
+  window.scrollTo({ top: document.getElementById('quiz').offsetTop - 40, behavior: 'smooth' });
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+buildSliders();
+render();
+renderQuiz();
+</script>
+
+</body>
+</html>
